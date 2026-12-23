@@ -92,12 +92,12 @@ start | stop | restart | status | logs)
 			echo "usage: rs-svc logs <name>" >&2
 			exit 1
 		}
-		tail -n 100 -f "$SVDIR/$name/log/main/current" 2>/dev/null ||
-			exec tail -n 100 -f "$SVDIR/$name/supervise/current" 2>/dev/null ||
-			{
-				echo "rs-svc: no log for $name (add a log/run to the service)" >&2
-				exit 1
-			}
+		logdir="$SVDIR/$name/log/main"
+		if [ ! -d "$logdir" ]; then
+			echo "rs-svc: $name has no log service (add a log/run to the service)" >&2
+			exit 1
+		fi
+		exec tail -n 100 -f "$logdir/current"
 		;;
 	*)
 		if [ -n "$name" ]; then
