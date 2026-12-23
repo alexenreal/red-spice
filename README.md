@@ -6,18 +6,24 @@ A portable Linux userland for ARM64 and ARM32 - no kernel of its own, just a com
 - One rootfs per architecture: `aarch64`, `armv7hf`
 - Small, fast, musl-based, Termux-friendly
 
-Status: planning. The full plan lives in [PLAN.md](./PLAN.md).
+Status: early bootstrap. The full plan lives in [PLAN.md](./PLAN.md).
 
-## Install (planned)
+## Install
+
+On Android (Termux) or any Linux ARM host:
 
 ```sh
-# on Android, inside Termux
+# on Termux, rootless install needs proot
 pkg install proot
-curl -fsSL https://alexenreal.github.io/red-spice/install.sh | sh
-red-spice
+
+./scripts/build-rootfs.sh aarch64   # or use a release tarball
+./scripts/install.sh                # auto: proot / chroot / extract
+red-spice                          # open the userland shell
 ```
 
-## Repo layout (planned)
+`install.sh` detects the host: chroot when root, proot when available, plain extraction otherwise. See `./scripts/install.sh --help`.
+
+## Repo layout
 
 ```
 scripts/   rootfs builder, installer, repo signing

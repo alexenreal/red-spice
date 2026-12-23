@@ -46,6 +46,6 @@ Standard FHS, Alpine-derived base:
 
 1. `scripts/build-rootfs.sh <arch>` - bootstrap from Alpine minirootfs,
    overlay `configs/`, repack with root ownership.
-2. `scripts/install.sh` (planned) - host detection and proot/chroot setup.
+2. `scripts/install.sh` - host detection and proot/chroot setup. - host detection and proot/chroot setup.
 3. Package feed (planned) - abuild recipes in `aports/`, signed index on
    GitHub Pages.
