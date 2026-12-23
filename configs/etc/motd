@@ -1,0 +1,12 @@
+     ____            ____         _
+    / __ \___  ____ / __/__  ____(_)___
+   / ,_/ -_) / _  / _\ \/ _ \/ __/ / _ \
+  /_/|_|\__/  \_,_/___/\___/\__/_/\___/
+
+  Red Spice - portable Linux userland
+
+  apk add <pkg>     install packages
+  apk update        refresh package lists
+  rs-svc            services (soon)
+
+  https://github.com/alexenreal/red-spice

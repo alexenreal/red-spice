@@ -1,0 +1,7 @@
+NAME="Red Spice"
+PRETTY_NAME="Red Spice"
+ID=redspice
+ID_LIKE=alpine
+VERSION_ID=0.1.0
+VERSION="0.1.0 (Dev)"
+HOME_URL="https://github.com/alexenreal/red-spice"
