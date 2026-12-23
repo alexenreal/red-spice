@@ -8,6 +8,7 @@ arch="noarch"
 license="MIT"
 depends="runit"
 source="$pkgname"
+sha512sums="db7019286f832e1d41c7e35b76065e8f0716bb02fa305ef8588cb61fc8b4a1cf175054f155fe3ed2e7312a47bab4760abebf4b7afefe18792d8f7a788616c989  $pkgname"
 
 package() {
 	install -Dm755 "$srcdir/$pkgname" "$pkgdir/usr/bin/$pkgname"
