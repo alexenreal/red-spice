@@ -9,7 +9,7 @@
 #   WORK            build directory (default: build/rootfs-<arch>)
 #   OUTDIR          output directory (default: dist)
 #   COMPRESS        auto | zstd | xz | gz (default: auto)
-#   EXTRA_PKGS      packages baked into the rootfs (default: rs-base rs-svc, empty to skip)
+#   EXTRA_PKGS      packages baked into the rootfs (default: Debian-feel set, empty to skip)
 
 set -eu
 
@@ -116,9 +116,15 @@ cp -a "$ROOT/configs/." "$WORK/"
 echo redspice >"$WORK/etc/hostname"
 
 # 5. bake in Red Spice packages from the feed
-EXTRA_PKGS="${EXTRA_PKGS-rs-base rs-svc}"
+# Debian-feel default: bash + GNU userland on top of the musl base.
+EXTRA_PKGS="${EXTRA_PKGS-rs-base rs-svc bash coreutils findutils grep sed gawk less which tar gzip xz bzip2 curl wget nano git}"
 if [ -n "$EXTRA_PKGS" ]; then
 	install_packages
+fi
+
+# make bash the login shell when it made it in
+if [ -x "$WORK/bin/bash" ]; then
+	sed -i 's|^\(root:.*:\)/bin/ash$|\1/bin/bash|' "$WORK/etc/passwd"
 fi
 
 # 6. repack, normalizing ownership to root (build may run unprivileged)
