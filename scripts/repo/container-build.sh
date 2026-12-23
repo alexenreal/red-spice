@@ -53,7 +53,8 @@ else
 	openssl rsa -in "$KEY" -pubout -out "$KEY.pub" 2>/dev/null
 fi
 echo ">> signing key ready: $(ls "$KEY" "$KEY.pub" | tr '\n' ' ')"
-printf 'PACKAGER_PRIVKEY=%s\nPACKAGER_PUBKEY=%s\n' "$KEY" "$KEY.pub" \
+printf 'PACKAGER_PRIVKEY=%s\nPACKAGER_PUBKEY=%s\nREPODEST=%s\n' \
+	"$KEY" "$KEY.pub" /home/builder/packages \
 	>/home/builder/.config/abuild/abuild.conf
 cp "$KEY.pub" /etc/apk/keys/
 chown -R builder /home/builder
