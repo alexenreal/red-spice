@@ -7,13 +7,14 @@ url="https://github.com/alexenreal/red-spice"
 arch="all"
 license="MIT"
 depends="alpine-baselayout alpine-keys apk-tools busybox ca-certificates-bundle musl"
+options="!check"
 
 build() {
 	:
 }
 
 package() {
-	install -d "$pkgdir/etc" "$pkgdir/usr/local/share/red-spice"
+	install -d "$pkgdir/etc" "$pkgdir/usr/share/red-spice"
 
 	cat >"$pkgdir/etc/red-spice-release" <<EOF
 NAME="Red Spice"
@@ -22,7 +23,7 @@ VERSION_ID=$pkgver
 HOME_URL="$url"
 EOF
 
-	cat >"$pkgdir/usr/local/share/red-spice/welcome" <<EOF
+	cat >"$pkgdir/usr/share/red-spice/welcome" <<EOF
 Red Spice $pkgver - portable Linux userland
 Docs: $url
 EOF
