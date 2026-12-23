@@ -35,6 +35,9 @@ for d in "$ARTIFACTS"/apks-*; do
 	arch="${d##*/apks-}"
 	mkdir -p "$FEED/$arch"
 	cp "$d"/*.apk "$FEED/$arch/"
+	for k in "$d"/*.rsa.pub; do
+		[ -e "$k" ] && cp "$k" "$FEED/$arch/"
+	done
 	echo ">> $arch: added $(ls "$d"/*.apk | wc -l) package(s)"
 done
 
