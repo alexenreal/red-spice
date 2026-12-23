@@ -6,7 +6,7 @@
 
 set -eu
 
-apk add --no-cache alpine-sdk >/dev/null
+apk add --no-cache alpine-sdk openssl >/dev/null
 
 for dir in /feed/*/; do
 	[ -d "$dir" ] || continue
@@ -28,8 +28,12 @@ for dir in /feed/*/; do
 
 	if [ -n "${ABUILD_KEY:-}" ]; then
 		printf '%s\n' "$ABUILD_KEY" >/tmp/red-spice.rsa
-		abuild-sign -k /tmp/red-spice.rsa APKINDEX.tar.gz
-		printf '%s\n' "${ABUILD_KEY_PUB:-}" >red-spice.rsa.pub
+		if openssl rsa -in /tmp/red-spice.rsa -check -noout 2>/dev/null; then
+			abuild-sign -k /tmp/red-spice.rsa APKINDEX.tar.gz
+			printf '%s\n' "${ABUILD_KEY_PUB:-}" >red-spice.rsa.pub
+		else
+			echo "warning: ABUILD_KEY is invalid - $dir/APKINDEX left unsigned" >&2
+		fi
 	else
 		echo "warning: ABUILD_KEY not set - $dir/APKINDEX is unsigned" >&2
 	fi
