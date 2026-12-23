@@ -20,7 +20,10 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
 cd "$ROOT"
 
 FEED="$(mktemp -d)"
-trap 'rm -rf "$FEED"' EXIT INT TERM
+cleanup() {
+	rm -rf "$FEED" 2>/dev/null || sudo -n rm -rf "$FEED" 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
 
 # start from what is already published
 if git fetch -q origin gh-pages --depth=1 2>/dev/null; then
