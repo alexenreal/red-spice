@@ -1,0 +1,15 @@
+# Maintainer: alexenreal <345626684+alexenreal@users.noreply.github.com>
+pkgname=rs-svc
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="Tiny runit-style service supervisor for Red Spice"
+url="https://github.com/alexenreal/red-spice"
+arch="noarch"
+license="MIT"
+depends="runit"
+source="$pkgname"
+
+package() {
+	install -Dm755 "$srcdir/$pkgname" "$pkgdir/usr/bin/$pkgname"
+	install -d "$pkgdir/etc/rs/sv"
+}

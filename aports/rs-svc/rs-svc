@@ -1,0 +1,119 @@
+#!/bin/sh
+# rs-svc - tiny service supervisor for Red Spice (runit-style).
+#
+# Services live in /etc/rs/sv/<name>/ with a runit 'run' script.
+# Supervise them with: rs-svc up   (runsvdir in the background)
+#
+# Usage:
+#   rs-svc list                 list services
+#   rs-svc add <name> <cmd...>   create a service running <cmd>
+#   rs-svc rm <name>            remove a service
+#   rs-svc up | down            start/stop the supervisor for all services
+#   rs-svc start|stop|restart <name>   control one service
+#   rs-svc status [<name>]       show status
+#   rs-svc logs <name>          tail a service's log (needs runit logging)
+
+set -eu
+
+SVDIR="${SVDIR:-/etc/rs/sv}"
+SUPERVISOR_PIDFILE="${SUPERVISOR_PIDFILE:-/run/rs-svc/runsvdir.pid}"
+
+usage() {
+	sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+need() {
+	command -v "$1" >/dev/null 2>&1 || {
+		echo "rs-svc: $1 not found (install the runit package)" >&2
+		exit 1
+	}
+}
+
+cmd="${1:-}"
+[ $# -gt 0 ] && shift
+name="${1:-}"
+
+case "$cmd" in
+list)
+	for d in "$SVDIR"/*/; do
+		[ -d "$d" ] || continue
+		basename "$d"
+	done
+	;;
+add)
+	[ -n "$name" ] && [ $# -gt 1 ] || {
+		echo "usage: rs-svc add <name> <command...>" >&2
+		exit 1
+	}
+	shift
+	mkdir -p "$SVDIR/$name"
+	{
+		echo "#!/bin/sh"
+		echo "exec 2>&1"
+		printf 'exec %s\n' "$*"
+	} >"$SVDIR/$name/run"
+	chmod +x "$SVDIR/$name/run"
+	echo "rs-svc: created $SVDIR/$name"
+	;;
+rm)
+	[ -n "$name" ] || {
+		echo "usage: rs-svc rm <name>" >&2
+		exit 1
+	}
+	sv down "$SVDIR/$name" 2>/dev/null || true
+	rm -rf "${SVDIR:?}/$name"
+	;;
+up)
+	need runsvdir
+	mkdir -p "$(dirname "$SUPERVISOR_PIDFILE")"
+	if [ -f "$SUPERVISOR_PIDFILE" ] && kill -0 "$(cat "$SUPERVISOR_PIDFILE")" 2>/dev/null; then
+		echo "rs-svc: supervisor already running (pid $(cat "$SUPERVISOR_PIDFILE"))"
+		exit 0
+	fi
+	mkdir -p "$SVDIR"
+	runsvdir -P "$SVDIR" &
+	echo $! >"$SUPERVISOR_PIDFILE"
+	echo "rs-svc: supervisor started (pid $!)"
+	;;
+down)
+	if [ -f "$SUPERVISOR_PIDFILE" ]; then
+		kill "$(cat "$SUPERVISOR_PIDFILE")" 2>/dev/null || true
+		rm -f "$SUPERVISOR_PIDFILE"
+		echo "rs-svc: supervisor stopped"
+	else
+		echo "rs-svc: supervisor not running"
+	fi
+	;;
+start | stop | restart | status | logs)
+	need sv
+	case "$cmd" in
+	logs)
+		[ -n "$name" ] || {
+			echo "usage: rs-svc logs <name>" >&2
+			exit 1
+		}
+		tail -n 100 -f "$SVDIR/$name/log/main/current" 2>/dev/null ||
+			exec tail -n 100 -f "$SVDIR/$name/supervise/current" 2>/dev/null ||
+			{
+				echo "rs-svc: no log for $name (add a log/run to the service)" >&2
+				exit 1
+			}
+		;;
+	*)
+		if [ -n "$name" ]; then
+			sv "$cmd" "$SVDIR/$name"
+		else
+			sv "$cmd" "$SVDIR"/*/
+		fi
+		;;
+	esac
+	;;
+'' | -h | --help | help)
+	usage
+	;;
+*)
+	echo "rs-svc: unknown command: $cmd" >&2
+	usage >&2
+	exit 1
+	;;
+esac
