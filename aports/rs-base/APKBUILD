@@ -1,0 +1,29 @@
+# Maintainer: alexenreal <345626684+alexenreal@users.noreply.github.com>
+pkgname=rs-base
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="Red Spice base metapackage and release branding"
+url="https://github.com/alexenreal/red-spice"
+arch="all"
+license="MIT"
+depends="alpine-baselayout alpine-keys apk-tools busybox ca-certificates-bundle musl"
+
+build() {
+	:
+}
+
+package() {
+	install -d "$pkgdir/etc" "$pkgdir/usr/local/share/red-spice"
+
+	cat >"$pkgdir/etc/red-spice-release" <<EOF
+NAME="Red Spice"
+ID=redspice
+VERSION_ID=$pkgver
+HOME_URL="$url"
+EOF
+
+	cat >"$pkgdir/usr/local/share/red-spice/welcome" <<EOF
+Red Spice $pkgver - portable Linux userland
+Docs: $url
+EOF
+}

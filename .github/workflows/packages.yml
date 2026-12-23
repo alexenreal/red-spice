@@ -1,0 +1,70 @@
+name: packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "aports/**"
+      - "scripts/repo/**"
+      - ".github/workflows/packages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            runs-on: ubuntu-24.04-arm
+            platform: linux/arm64
+            qemu: false
+          - arch: armv7
+            runs-on: ubuntu-latest
+            platform: linux/arm/v7
+            qemu: true
+    runs-on: ${{ matrix.runs-on }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: set up qemu
+        if: matrix.qemu
+        uses: docker/setup-qemu-action@v3
+
+      - name: build packages
+        env:
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+          ABUILD_KEY: ${{ secrets.ABUILD_KEY }}
+          ABUILD_KEY_PUB: ${{ secrets.ABUILD_KEY_PUB }}
+        run: ./scripts/repo/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks-${{ matrix.arch }}
+          path: public/${{ matrix.arch }}/
+          if-no-files-found: error
+
+  publish:
+    name: publish feed
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: merge and publish to gh-pages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ABUILD_KEY: ${{ secrets.ABUILD_KEY }}
+          ABUILD_KEY_PUB: ${{ secrets.ABUILD_KEY_PUB }}
+        run: ./scripts/repo/publish.sh
