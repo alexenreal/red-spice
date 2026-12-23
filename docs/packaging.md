@@ -15,14 +15,23 @@ Published on the `gh-pages` branch, served at
 │   ├── APKINDEX.tar.gz      (signed)
 │   ├── red-spice.rsa.pub    (repo key)
 │   └── *.apk
-└── armv7/
-    ├── APKINDEX.tar.gz
-    ├── red-spice.rsa.pub
-    └── *.apk
+├── armv7/
+│   ├── APKINDEX.tar.gz
+│   ├── red-spice.rsa.pub
+│   └── *.apk
+└── noarch/
+    └── *.apk               (arch-independent packages, mirrored here)
 ```
 
+apk appends the architecture to the repository URL itself, so
+`/etc/apk/repositories` lists the base URL only:
+`https://alexenreal.github.io/red-spice`. Arch-independent packages are
+requested from `<base>/noarch/`, which is why the index job mirrors them
+there.
+
 The rootfs ships `/etc/apk/repositories` pointing at this feed first, then the
-pinned Alpine upstream repositories.
+pinned Alpine upstream repositories. `scripts/build-rootfs.sh` also bakes
+`rs-base` and `rs-svc` in by default (`EXTRA_PKGS` to change or empty it).
 
 ## Adding a package
 

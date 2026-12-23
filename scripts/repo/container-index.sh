@@ -8,6 +8,19 @@ set -eu
 
 apk add --no-cache alpine-sdk openssl >/dev/null
 
+# noarch packages are requested from <repo>/noarch/ by apk, so mirror them there
+mkdir -p /feed/noarch
+for dir in /feed/*/; do
+	[ -d "$dir" ] || continue
+	[ "$dir" = /feed/noarch/ ] && continue
+	for apk in "$dir"*.apk; do
+		[ -e "$apk" ] || continue
+		if tar -xzO -f "$apk" .PKGINFO 2>/dev/null | grep -q '^arch = noarch'; then
+			cp -f "$apk" /feed/noarch/
+		fi
+	done
+done
+
 for dir in /feed/*/; do
 	[ -d "$dir" ] || continue
 	cd "$dir"

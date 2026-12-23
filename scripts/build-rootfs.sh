@@ -9,6 +9,7 @@
 #   WORK            build directory (default: build/rootfs-<arch>)
 #   OUTDIR          output directory (default: dist)
 #   COMPRESS        auto | zstd | xz | gz (default: auto)
+#   EXTRA_PKGS      packages baked into the rootfs (default: rs-base rs-svc, empty to skip)
 
 set -eu
 
@@ -35,6 +36,59 @@ URL="$MIRROR/v$ALPINE_BRANCH/releases/$ARCH/$MINI"
 
 mkdir -p "$CACHE" "$OUTDIR"
 
+host_arch() {
+	case "$(uname -m)" in
+	aarch64 | arm64) echo aarch64 ;;
+	armv7l | armv8l | armv6l) echo armv7 ;;
+	x86_64) echo x86_64 ;;
+	x86) echo x86 ;;
+	*) return 1 ;;
+	esac
+}
+
+install_packages() {
+	hostarch="$(host_arch)" ||
+		{ echo "!! cannot map host arch, skipping packages" >&2; return 0; }
+	SUDO=""
+	if [ "$(id -u)" != 0 ]; then
+		if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+			SUDO=sudo
+		else
+			echo "!! need root or passwordless sudo to install packages, skipping: $EXTRA_PKGS" >&2
+			return 0
+		fi
+	fi
+
+	APKSTATIC="$CACHE/apk.static-$hostarch"
+	if [ ! -x "$APKSTATIC" ]; then
+		echo ">> fetching apk.static ($hostarch)"
+		idx="$CACHE/APKINDEX-$hostarch.tar.gz"
+		curl -fsL -o "$idx" "$MIRROR/v$ALPINE_BRANCH/main/$hostarch/APKINDEX.tar.gz"
+		ver=$(tar -xzO -f "$idx" APKINDEX |
+			awk 'BEGIN{RS=""} /P:apk-tools-static/ {for(i=1;i<=NF;i++) if ($i ~ /^V:/) {sub(/^V:/,"",$i); print $i}}' |
+			head -n1)
+		[ -n "$ver" ] || { echo "!! could not resolve apk-tools-static version" >&2; return 0; }
+		curl -fsL -o "$CACHE/apk-tools-static.apk" \
+			"$MIRROR/v$ALPINE_BRANCH/main/$hostarch/apk-tools-static-$ver.apk"
+		tar -xzf "$CACHE/apk-tools-static.apk" -C "$CACHE" sbin/apk.static
+		mv "$CACHE/sbin/apk.static" "$APKSTATIC"
+		chmod +x "$APKSTATIC"
+		rm -rf "$CACHE/sbin"
+	fi
+
+	echo ">> installing packages: $EXTRA_PKGS"
+	if ! $SUDO "$APKSTATIC" --root "$WORK" --arch "$ARCH" \
+		--keys-dir "$WORK/etc/apk/keys" \
+		--repository "https://alexenreal.github.io/red-spice" \
+		--repository "$MIRROR/v$ALPINE_BRANCH/main" \
+		--repository "$MIRROR/v$ALPINE_BRANCH/community" \
+		--no-cache --allow-untrusted --no-scripts \
+		add $EXTRA_PKGS; then
+		echo "!! could not install $EXTRA_PKGS (continuing with the base rootfs)" >&2
+	fi
+	$SUDO chown -R "$(id -u):$(id -g)" "$WORK"
+}
+
 # 1. fetch the Alpine minirootfs
 if [ ! -f "$CACHE/$MINI" ]; then
 	echo ">> fetching $URL"
@@ -59,10 +113,15 @@ tar -xzf "$CACHE/$MINI" -C "$WORK"
 # 4. overlay Red Spice branding and defaults
 echo ">> overlaying configs"
 cp -a "$ROOT/configs/." "$WORK/"
-sed -i "s|@ARCH@|$ARCH|g" "$WORK/etc/apk/repositories"
 echo redspice >"$WORK/etc/hostname"
 
-# 5. repack, normalizing ownership to root (build may run unprivileged)
+# 5. bake in Red Spice packages from the feed
+EXTRA_PKGS="${EXTRA_PKGS-rs-base rs-svc}"
+if [ -n "$EXTRA_PKGS" ]; then
+	install_packages
+fi
+
+# 6. repack, normalizing ownership to root (build may run unprivileged)
 case "$COMPRESS" in
 	zstd) EXT="tar.zst"; TAROPT="--zstd" ;;
 	xz) EXT="tar.xz"; TAROPT="-J" ;;

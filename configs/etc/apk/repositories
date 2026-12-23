@@ -1,5 +1,6 @@
 # Red Spice package feed (first: its packages win on ties)
-https://alexenreal.github.io/red-spice/@ARCH@
+# apk appends the architecture subdirectory itself
+https://alexenreal.github.io/red-spice
 
 # Alpine upstream, pinned - for packages Red Spice does not override
 https://dl-cdn.alpinelinux.org/alpine/v3.25/main
