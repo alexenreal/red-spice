@@ -135,6 +135,7 @@ if [ -z "$TARBALL" ]; then
 		echo ">> no local rootfs, trying $url"
 		if fetch "$url" "$ROOT/dist/red-spice-rootfs-$ARCH.$ext" 2>/dev/null; then
 			TARBALL="$ROOT/dist/red-spice-rootfs-$ARCH.$ext"
+			fetch "$url.sha256" "$TARBALL.sha256" 2>/dev/null || true
 			break
 		fi
 		rm -f "$ROOT/dist/red-spice-rootfs-$ARCH.$ext"
