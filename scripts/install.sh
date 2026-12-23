@@ -129,10 +129,17 @@ if [ -z "$TARBALL" ]; then
 	done
 fi
 if [ -z "$TARBALL" ]; then
-	TARBALL="$ROOT/dist/red-spice-rootfs-$ARCH.tar.xz"
-	echo ">> no local rootfs, trying the latest release"
 	mkdir -p "$ROOT/dist"
-	fetch "$RELEASE_URL/red-spice-rootfs-$ARCH.tar.xz" "$TARBALL" ||
+	for ext in tar.zst tar.xz tar.gz; do
+		url="$RELEASE_URL/red-spice-rootfs-$ARCH.$ext"
+		echo ">> no local rootfs, trying $url"
+		if fetch "$url" "$ROOT/dist/red-spice-rootfs-$ARCH.$ext" 2>/dev/null; then
+			TARBALL="$ROOT/dist/red-spice-rootfs-$ARCH.$ext"
+			break
+		fi
+		rm -f "$ROOT/dist/red-spice-rootfs-$ARCH.$ext"
+	done
+	[ -n "$TARBALL" ] ||
 		die "no local rootfs and no release available - build one first: scripts/build-rootfs.sh $ARCH"
 fi
 [ -f "$TARBALL" ] || die "rootfs tarball not found: $TARBALL"
