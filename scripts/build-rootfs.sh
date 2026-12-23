@@ -124,7 +124,7 @@ fi
 
 # make bash the login shell when it made it in
 if [ -x "$WORK/bin/bash" ]; then
-	sed -i 's|^\(root:.*:\)/bin/ash$|\1/bin/bash|' "$WORK/etc/passwd"
+	sed -i '/^root:/s|:/bin/sh$|:/bin/bash|; /^root:/s|:/bin/ash$|:/bin/bash|' "$WORK/etc/passwd"
 fi
 
 # 6. repack, normalizing ownership to root (build may run unprivileged)
