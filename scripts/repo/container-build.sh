@@ -76,6 +76,6 @@ su builder -c '
 '
 
 mkdir -p "/src/$OUT/$ARCH"
-cp /home/builder/packages/*/*.apk "/src/$OUT/$ARCH/"
+find /home/builder/packages -name '*.apk' -exec cp {} "/src/$OUT/$ARCH/" \;
 cp /home/builder/.abuild/*.rsa.pub "/src/$OUT/$ARCH/"
 ls -l "/src/$OUT/$ARCH/"
