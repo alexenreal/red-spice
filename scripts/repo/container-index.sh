@@ -17,6 +17,11 @@ for dir in /feed/*/; do
 		continue
 	fi
 
+	# trust the public keys shipped with the feed so apk index accepts the packages
+	for k in *.rsa.pub; do
+		[ -e "$k" ] && cp "$k" /etc/apk/keys/
+	done
+
 	echo ">> indexing $dir"
 	rm -f APKINDEX.tar.gz
 	apk index -o APKINDEX.tar.gz "$@"
