@@ -6,7 +6,7 @@ A portable Linux userland for ARM64 and ARM32 - no kernel of its own, just a com
 - One rootfs per architecture: `aarch64`, `armv7hf`
 - Small, fast, musl-based, Termux-friendly
 
-Status: early bootstrap. The full plan lives in [PLAN.md](./PLAN.md).
+Status: v0.2.0 - rootfs, installer and package feed live. The full plan and milestone status live in [PLAN.md](./PLAN.md).
 
 ## Install
 

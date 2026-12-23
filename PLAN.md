@@ -108,12 +108,16 @@ red-spice/
 
 ## 9. Milestones
 
-- **M0 (this repo):** plan and docs skeleton. Done when PLAN.md is in `main`.
-- **M1 Bootstrap:** aarch64 rootfs built, rebranded, login shell works under proot on an Android phone. Exit: `red-spice` opens a shell in Termux.
-- **M2 Package feed:** aports overlay, signed repo on gh-pages, `apk add` from the Red Spice feed works.
-- **M3 armv7:** second architecture in CI, rootfs and feed published.
-- **M4 Services + chroot:** `rs-svc`, chroot installer for rooted devices, native Linux install mode.
-- **M5 Hardening:** device matrix (Android 10-16, several vendors), docs complete, v0.1 release.
+Status as of v0.2.0:
+
+- **M0 (done):** plan and docs skeleton in `main`.
+- **M1 Bootstrap (delivered, on-device check pending):** aarch64 rootfs builder with Red Spice branding, plus `install.sh` for proot/chroot/extract. Not yet verified: opening the shell under proot on a physical phone.
+- **M2 Package feed (partial):** aports overlay, gh-pages feed and CI publishing are live; `apk add rs-base rs-svc` resolves from the feed. Index signing falls back to a throwaway key until `ABUILD_KEY`/`ABUILD_KEY_PUB` hold a valid key pair.
+- **M3 armv7 (done):** armv7 builds in CI (qemu) and publishes next to aarch64.
+- **M4 Services + chroot (partial):** `rs-svc` (runit wrapper) ships as a package; chroot launcher implemented but untested on a rooted device; native mode is extract-only.
+- **M5 Hardening (in progress):** v0.1.0 and v0.2.0 released with rootfs tarballs; remaining: device matrix (Android 10-16, several vendors), signed feed, on-device proot verification.
+
+Next up: on-device test, a valid signing key, then M5 hardening.
 
 ## 10. Risks and mitigations
 
